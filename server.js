@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 import express from "express";
 import cors from "cors";
 import { connectDb } from "./utils/dbConfig.js";
+import router from "./routes/router.js";
 
 const app = express();
 
@@ -12,6 +13,8 @@ app.use(cookieParser());
 dotenv.config();
 
 app.use(cors({}));
+
+app.use("/api", router);
 
 const PORT = process.env.PORT || "5500";
 
