@@ -5,11 +5,13 @@ import {
   editTask,
   showTask,
 } from "../controller/todoController.js";
+import { protect } from "../middleware/protect.js";
+
 const todoRouter = express.Router();
 
-todoRouter.get("/showTask", showTask);
-todoRouter.post("/addTask", addTask);
-todoRouter.put("/editTask/:id", editTask);
-todoRouter.delete("/deleteTask/:id", deleteTask);
+todoRouter.get("/showTask", protect, showTask);
+todoRouter.post("/addTask", protect, addTask);
+todoRouter.put("/editTask/:id", protect, editTask);
+todoRouter.delete("/deleteTask/:id", protect, deleteTask);
 
 export default todoRouter;

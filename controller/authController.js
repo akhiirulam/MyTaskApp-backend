@@ -6,8 +6,6 @@ export const login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    console.log("i am here");
-
     if (!email || !password) {
       return res.status(400).json({
         success: false,
@@ -16,8 +14,6 @@ export const login = async (req, res) => {
     }
 
     const user = await User.findOne({ email });
-
-    console.log(user);
 
     if (!user) {
       return res.status(404).json({
@@ -35,12 +31,12 @@ export const login = async (req, res) => {
       });
     }
 
-    const token = tokenCreate(user._id);
+    const token = tokenCreate(res, user._id);
 
-    res.cookie("token", token, {
+    res.cookie("jwt", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
+      secure: false,
+      sameSite: "lax",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
@@ -91,12 +87,12 @@ export const signup = async (req, res) => {
       password: hashedPassword,
     });
 
-    const token = tokenCreate(newUser._id);
+    const token = tokenCreate(res, newUser._id);
 
-    res.cookie("token", token, {
+    res.cookie("jwt", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
+      secure: false,
+      sameSite: "lax",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
@@ -116,4 +112,17 @@ export const signup = async (req, res) => {
       message: "Internal Server Error",
     });
   }
+};
+
+export const logout = (req, res) => {
+  res.clearCookie("jwt", {
+    httpOnly: true,
+    secure: false,
+    sameSite: "lax",
+  });
+
+  return res.status(200).json({
+    success: true,
+    message: "Logged out successfully",
+  });
 };
