@@ -12,10 +12,7 @@ app.use(cookieParser());
 
 dotenv.config();
 
-const allowedOrigins = [
-  // "http://localhost:5173",
-  "https://my-task-app-frontend-navy.vercel.app/",
-];
+const allowedOrigins = ["https://my-task-app-frontend-navy.vercel.app/"];
 
 app.use(
   cors({
