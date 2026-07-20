@@ -14,6 +14,13 @@ dotenv.config();
 
 const allowedOrigins = ["https://my-task-app-frontend-navy.vercel.app"];
 
+app.get("/cors-test", (req, res) => {
+  res.json({
+    allowedOrigins,
+    origin: req.headers.origin,
+  });
+});
+
 app.use(
   cors({
     origin: function (origin, callback) {
