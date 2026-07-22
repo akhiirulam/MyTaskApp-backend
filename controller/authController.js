@@ -1,6 +1,7 @@
 import User from "../model/userModel.js";
 import bcrypt from "bcrypt";
 import { tokenCreate } from "../utils/generateToken.js";
+import jwt from "jsonwebtoken";
 
 export const login = async (req, res) => {
   try {
@@ -113,7 +114,7 @@ export const signup = async (req, res) => {
   }
 };
 
-export const logout = (req, res) => {
+export const logout = async (req, res) => {
   res.clearCookie("jwt", {
     httpOnly: true,
     secure: true,
@@ -123,5 +124,18 @@ export const logout = (req, res) => {
   return res.status(200).json({
     success: true,
     message: "Logged out successfully",
+  });
+};
+
+export const profile = async (req, res) => {
+  const token = req.cookies.jwt;
+
+  const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+  req.user = await User.findById(decoded.id).select("-password");
+
+  return res.status(200).json({
+    success: true,
+    user: req.user.name,
   });
 };

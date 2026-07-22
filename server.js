@@ -12,14 +12,10 @@ app.use(cookieParser());
 
 dotenv.config();
 
-const allowedOrigins = ["https://my-task-app-frontend-navy.vercel.app"];
-
-app.get("/cors-test", (req, res) => {
-  res.json({
-    allowedOrigins,
-    origin: req.headers.origin,
-  });
-});
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://my-task-app-frontend-navy.vercel.app",
+];
 
 app.use(
   cors({
@@ -34,7 +30,7 @@ app.use(
   }),
 );
 
-app.use("/", router);
+app.use("/api", router);
 
 const PORT = process.env.PORT || "5500";
 

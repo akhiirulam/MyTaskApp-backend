@@ -2,87 +2,108 @@ import Task from "../model/taskModel.js";
 
 export const showTask = async (req, res) => {
   try {
-    console.log("i am here");
     const tasks = await Task.find({
       user: req.user._id,
     }).sort({ createdAt: -1 });
 
-    return res.status(200).json({
+    res.status(200).json({
       success: true,
-      count: tasks.length,
       tasks,
     });
   } catch (error) {
-    console.log(error);
-
-    return res.status(500).json({
+    res.status(500).json({
       success: false,
-      message: "Internal Server Error",
+      message: error.message,
     });
   }
 };
 
 export const addTask = async (req, res) => {
   try {
-    const { text } = req.body;
+    const { title, description, priority, status, dueDate } = req.body;
 
-    if (!text || !text.trim()) {
+    if (!title || !description || !dueDate) {
       return res.status(400).json({
         success: false,
-        message: "Task is required",
+        message: "Please fill all required fields",
       });
     }
 
     const task = await Task.create({
-      text,
+      title,
+      description,
+      priority,
+      status,
+      dueDate,
       user: req.user._id,
     });
 
-    return res.status(201).json({
+    res.status(201).json({
       success: true,
-      message: "Task added successfully",
+      message: "Task created successfully",
       task,
     });
   } catch (error) {
-    console.error(error);
-
-    return res.status(500).json({
+    res.status(500).json({
       success: false,
-      message: "Internal Server Error",
+      message: error.message,
+    });
+  }
+};
+
+export const updateStatus = async (req, res) => {
+  console.log("hitting here for update");
+  try {
+    const { status } = req.body;
+
+    const task = await Task.findOneAndUpdate(
+      {
+        _id: req.params.id,
+      },
+      {
+        status,
+      },
+      {
+        new: true,
+      },
+    );
+
+    console.log(task);
+
+    res.status(200).json({
+      success: true,
+      task,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
     });
   }
 };
 
 export const editTask = async (req, res) => {
-  const { id } = req.params;
-  const { text } = req.body;
-  console.log(id);
   try {
-    const updatedTask = await Task.findByIdAndUpdate(
-      { _id: id },
-      { $set: { text: text } },
+    const task = await Task.findOneAndUpdate(
       {
-        returnDocument: "after",
+        _id: req.params.id,
+        user: req.user._id,
+      },
+      req.body,
+      {
+        new: true,
         runValidators: true,
       },
     );
-    if (!updatedTask) {
-      return res.status(404).json({
-        success: false,
-        message: "Task not found",
-      });
-    }
 
-    return res.status(200).json({
+    res.status(200).json({
       success: true,
-      message: "Task updated successfully",
-      task: updatedTask,
+      task,
     });
   } catch (error) {
-    console.log(error);
     res.status(500).json({
       success: false,
-      message: "Internal Server Error",
+      message: error.message,
     });
   }
 };

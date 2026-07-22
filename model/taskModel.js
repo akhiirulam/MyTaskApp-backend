@@ -2,15 +2,33 @@ import mongoose from "mongoose";
 
 const taskSchema = new mongoose.Schema(
   {
-    text: {
+    title: {
       type: String,
       required: true,
       trim: true,
     },
 
-    completed: {
-      type: Boolean,
-      default: false,
+    description: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    priority: {
+      type: String,
+      enum: ["low", "medium", "high"],
+      default: "low",
+    },
+
+    status: {
+      type: String,
+      enum: ["todo", "progress", "done"],
+      default: "todo",
+    },
+
+    dueDate: {
+      type: Date,
+      required: true,
     },
 
     user: {
